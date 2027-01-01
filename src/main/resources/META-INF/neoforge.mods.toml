@@ -45,8 +45,11 @@ description='''${mod_description}'''
 
 [[dependencies.${mod_id}]]
     modId="sodium_dynamic_lights"
-    type="required"
+    type="optional"
     versionRange="[2.0.0,3.0.0)"
     ordering="AFTER"
     side="CLIENT"
 
+# This entrypoint is only invoked when LambDynamicLights is installed.
+[modproperties."${mod_id}"."yumi:entrypoints"]
+    "lambdynlights:initializer" = "top.leonx.dynlight.lamb.LambDynamicLightsInitializer"

@@ -16,6 +16,7 @@ public class ContraptionEntityEventHandler {
     private static final List<AbstractContraptionEntity> contraptionEntities = new ArrayList<>();
 
     public static void onContraptionEntityJoin(AbstractContraptionEntity contraptionEntity) {
+        if (!LambDynLightsDelegate.isAvailable()) return;
         contraptionEntities.add(contraptionEntity);
         if(!CreateDynLightAllConfigs.client().enableLambDynamicLight.get())
             return;
@@ -29,6 +30,7 @@ public class ContraptionEntityEventHandler {
     }
 
     public static void onContraptionEntityLeave(AbstractContraptionEntity contraptionEntity) {
+        scheduledToAddContraptionEntities.remove(contraptionEntity);
         contraptionEntities.remove(contraptionEntity);
         CreateDynLightSourceHolder.INSTANCE.removeAll(contraptionEntity);
     }
@@ -43,6 +45,9 @@ public class ContraptionEntityEventHandler {
     }
 
     public static void onTick(Level level) {
+        if (!LambDynLightsDelegate.isAvailable()) return;
+        var stale = contraptionEntities.stream().filter(entity -> entity.isRemoved() || entity.level() != level).toList();
+        stale.forEach(ContraptionEntityEventHandler::onContraptionEntityLeave);
         var toRemove = new ArrayList<AbstractContraptionEntity>();
         for (AbstractContraptionEntity entity : scheduledToAddContraptionEntities) {
             Contraption contraption = entity.getContraption();
@@ -67,6 +72,8 @@ public class ContraptionEntityEventHandler {
                 Contraption contraption = entity.getContraption();
                 if (contraption != null) {
                     addLightSourcesOfContraption(contraption);
+                } else if (!scheduledToAddContraptionEntities.contains(entity)) {
+                    scheduledToAddContraptionEntities.add(entity);
                 }
             }
         }else {

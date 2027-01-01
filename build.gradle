@@ -14,6 +14,10 @@ group = mod_group_id
 repositories {
     maven { url = "https://maven.parchmentmc.org" }
     maven {
+        name "Gegy (LambDynamicLights)"
+        url "https://maven.gegy.dev"
+    }
+    maven {
         name "tterrag maven"
         url "https://maven.tterrag.com/"
     }
@@ -83,7 +87,14 @@ configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
 
+def mappingsAttribute = Attribute.of("net.minecraft.mappings", String)
+def lightingProvider = providers.gradleProperty("lightingProvider").getOrElse("sodium")
+if (!(lightingProvider in ["sodium", "lamb", "none"])) {
+    throw new GradleException("lightingProvider must be sodium, lamb, or none")
+}
+
 dependencies {
+    attributesSchema { attribute(mappingsAttribute) }
     implementation "net.neoforged:neoforge:${neo_version}"
 
     compileOnly ("dev.engine-room.flywheel:flywheel-neoforge-${flywheel_minecraft_version}:${flywheel_neoforge_version}")
@@ -91,7 +102,19 @@ dependencies {
     compileOnly ("com.simibubi.create:create-${minecraft_version}:${create_version}") { transitive = false }
     compileOnly ("net.createmod.ponder:Ponder-NeoForge-${minecraft_version}:${ponder_version}")
     // Sodium Dynamic Lights 2.0.2 for Minecraft 1.21.1 (NeoForge).
-    implementation ("maven.modrinth:PxQSWIcD:4cI3bWuZ")
+    compileOnly ("maven.modrinth:PxQSWIcD:4cI3bWuZ")
+    compileOnly ("dev.lambdaurora.lambdynamiclights:lambdynamiclights-api:4.8.12+1.21.1") {
+        attributes { attribute(mappingsAttribute, "mojmap") }
+    }
+
+    // Choose exactly one optional backend (or none) when testing a development client.
+    if (lightingProvider == "sodium") {
+        localRuntime ("maven.modrinth:PxQSWIcD:4cI3bWuZ")
+    } else if (lightingProvider == "lamb") {
+        localRuntime ("dev.lambdaurora.lambdynamiclights:lambdynamiclights-runtime:4.8.12+1.21.1") {
+            attributes { attribute(mappingsAttribute, "mojmap") }
+        }
+    }
 
     localRuntime 'io.github.douira:glsl-transformer:2.0.1'
     localRuntime ("maven.modrinth:iris:${iris_version}-neoforge")

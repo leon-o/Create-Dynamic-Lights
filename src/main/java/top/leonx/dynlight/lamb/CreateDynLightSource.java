@@ -93,8 +93,16 @@ public abstract class CreateDynLightSource {
     public void dynamicLightTick() {
     }
 
+    public boolean isInCurrentWorld() {
+        return !contraptionEntity.isRemoved() && contraptionEntity.level() == Minecraft.getInstance().level;
+    }
+
+    boolean belongsTo(AbstractContraptionEntity entity) {
+        return contraptionEntity == entity;
+    }
+
     public void syncPositionAndLuminance() {
-        if (contraptionEntity.level() == Minecraft.getInstance().level) {
+        if (isInCurrentWorld() && contraptionEntity.getContraption() != null) {
             var newPosition = contraptionEntity.toGlobalVector(VecHelper.getCenterOf(localPos), 1);
             setPosition(newPosition);
 

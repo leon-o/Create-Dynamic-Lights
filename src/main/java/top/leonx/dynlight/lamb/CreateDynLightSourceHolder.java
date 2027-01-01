@@ -42,17 +42,19 @@ public class CreateDynLightSourceHolder {
     }
 
     public void removeAll(AbstractContraptionEntity contraptionEntity) {
-        var contraption = contraptionEntity.getContraption();
-        if (contraption == null)
-            return;
         lightSourcesLock.writeLock().lock();
-        for (BlockPos blockPos : contraptionEntity.getContraption().getBlocks().keySet()) {
-            var lightSource = lightSources.remove(new LightSourceKey(contraptionEntity.getId(), blockPos));
-            if (lightSource != null) {
-                LambDynLightsDelegate.removeLightSource(lightSource);
+        try {
+            var iterator = lightSources.values().iterator();
+            while (iterator.hasNext()) {
+                var source = iterator.next();
+                if (source.belongsTo(contraptionEntity)) {
+                    iterator.remove();
+                    LambDynLightsDelegate.removeLightSource(source);
+                }
             }
+        } finally {
+            lightSourcesLock.writeLock().unlock();
         }
-        lightSourcesLock.writeLock().unlock();
     }
 
     public Optional<CreateDynLightSource> get(int entityId, BlockPos blockPos) {
@@ -61,7 +63,12 @@ public class CreateDynLightSourceHolder {
 
     @SuppressWarnings("UnusedReturnValue")
     public CreateDynLightSource getOrCreate(AbstractContraptionEntity entity, BlockPos blockPos, int luminance) {
-        return get(entity.getId(), blockPos).orElseGet(() -> create(entity, blockPos, luminance));
+        var existing = get(entity.getId(), blockPos);
+        if (existing.isPresent()) {
+            if (existing.get().belongsTo(entity)) return existing.get();
+            remove(entity.getId(), blockPos);
+        }
+        return create(entity, blockPos, luminance);
     }
 
     public Optional<CreateDynLightSource> get(LightSourceKey key) {

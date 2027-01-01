@@ -5,6 +5,6 @@ import net.minecraft.core.BlockPos;
 
 public class CreateDynLightSourceCreator {
     public static CreateDynLightSource createDynLightSource(int id, AbstractContraptionEntity entity, BlockPos blockPos, int luminance){
-        return new CreateDynLightSourceForge(id, entity, blockPos, luminance);
+        return LambDynLightsDelegate.create(id, entity, blockPos, luminance);
     }
 }
