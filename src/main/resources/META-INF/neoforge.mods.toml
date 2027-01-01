@@ -44,9 +44,9 @@ description='''${mod_description}'''
     side="BOTH"
 
 [[dependencies.${mod_id}]]
-    modId="sodiumdynamiclights"
-    mandatory=false
-    versionRange="[1.0.0,)"
+    modId="sodium_dynamic_lights"
+    type="required"
+    versionRange="[2.0.0,3.0.0)"
     ordering="AFTER"
     side="CLIENT"
 
