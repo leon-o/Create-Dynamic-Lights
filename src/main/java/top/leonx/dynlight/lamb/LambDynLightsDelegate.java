@@ -5,7 +5,6 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
 import toni.sodiumdynamiclights.DynamicLightSource;
-import toni.sodiumdynamiclights.DynamicLightsConfig;
 import toni.sodiumdynamiclights.DynamicLightsMode;
 import toni.sodiumdynamiclights.SodiumDynamicLights;
 
@@ -38,13 +37,17 @@ public class LambDynLightsDelegate {
         }
     }
 
+    private static DynamicLightsMode getDynamicLightsMode() {
+        SodiumDynamicLights lights = SodiumDynamicLights.get();
+        return lights == null ? DynamicLightsMode.OFF : lights.config.getDynamicLightsMode();
+    }
+
     public static boolean getDynamicLightsModeEnabled() {
-        DynamicLightsMode mode = DynamicLightsConfig.DYNAMIC_LIGHTS_MODE.get();
-        return !Objects.equals(mode, DynamicLightsMode.OFF);
+        return getDynamicLightsMode().isEnabled();
     }
 
     public static int getDynamicLightsModeDelay(){
-        DynamicLightsMode mode = DynamicLightsConfig.DYNAMIC_LIGHTS_MODE.get();
+        DynamicLightsMode mode = getDynamicLightsMode();
         if (Objects.equals(mode, DynamicLightsMode.SLOW)) {
             return 500;
         } else if (Objects.equals(mode, DynamicLightsMode.FAST)) {
