@@ -53,12 +53,12 @@ public class CreateDynLightSourceForge extends CreateDynLightSource implements D
     }
 
     @Override
-    public boolean sodiumdynamiclights$updateDynamicLight(@NotNull LevelRenderer levelRenderer) {
+    public boolean sodium_dynamic_lights$updateDynamicLight(@NotNull LevelRenderer levelRenderer) {
         return lambdynlights$updateDynamicLight(levelRenderer);
     }
 
     @Override
-    public void sodiumdynamiclights$scheduleTrackedChunksRebuild(@NotNull LevelRenderer levelRenderer) {
+    public void sodium_dynamic_lights$scheduleTrackedChunksRebuild(@NotNull LevelRenderer levelRenderer) {
         lambdynlights$scheduleTrackedChunksRebuild(levelRenderer);
     }
 }

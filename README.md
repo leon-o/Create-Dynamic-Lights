@@ -9,6 +9,12 @@ Add dynamic lights to the Create mod.
 
 ## Dependencies
 
+### NeoForge 1.21.1
+- Create 6 (required).
+- Optional client lighting: LambDynamicLights 4.8.x (native API, preferred if initialized) or Sodium Dynamic Lights 2.x. Neither is required for startup. Older Sodium Dynamic Lights 1.x is not a supported provider on this branch.
+- Without a supported client provider, the existing server-side `enableLightBlock` option can be enabled for vanilla light blocks. This setting is not enabled automatically and requires the mod on the server (or integrated server).
+- Development client: `./gradlew runClient -PlightingProvider=sodium`, `-PlightingProvider=lamb`, or `-PlightingProvider=none`. Lamb's own adaptive update scheduling is used for its provider; the Create Dynamic Lights update interval can further throttle movement updates.
+
 ### Fabric
 1. Create-Fabric (Required)
 2. LambDynamicLights (Recommended)
